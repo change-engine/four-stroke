@@ -1,3 +1,4 @@
 {
-  "entry": ["src/**/*.ts", "src/**/*.tsx", "*.mjs"]
+  "entry": ["src/**/*.ts", "src/**/*.tsx", "*.mjs"],
+  "ignoreDependencies": ["wrangler"]
 }
