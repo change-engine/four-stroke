@@ -50,6 +50,7 @@ const fakeContainer = ({
 describe("waiting for the auth service worker", () => {
   it("resolves at once when the page is already controlled", async () => {
     const container = fakeContainer({ controlled: true });
+
     await expect(whenControlled(container)).resolves.toBe(true);
     expect(container.registered).toEqual([]);
   });
@@ -58,8 +59,11 @@ describe("waiting for the auth service worker", () => {
     const container = fakeContainer(),
       result = whenControlled(container);
     await vi.waitFor(() => expect(container.messages).toEqual([CLAIM_MESSAGE]));
+
     expect(container.registered).toEqual([SERVICE_WORKER_URL]);
+
     container.takeControl();
+
     await expect(result).resolves.toBe(true);
     expect(container.listeners).toBe(0);
   });
@@ -68,11 +72,13 @@ describe("waiting for the auth service worker", () => {
     const container = fakeContainer({ active: false }),
       result = whenControlled(container);
     container.takeControl();
+
     await expect(result).resolves.toBe(true);
   });
 
   it("gives up after the timeout when no worker takes control", async () => {
     const container = fakeContainer();
+
     await expect(whenControlled(container, 10)).resolves.toBe(false);
     expect(container.listeners).toBe(0);
   });
@@ -101,12 +107,14 @@ describe("the worker's address under Trusted Types", () => {
 
   it("is made by the four-stroke policy", () => {
     const workerURL = createWorkerURL(factory);
+
     expect(created).toEqual(["four-stroke"]);
     expect(workerURL()).toBe(`trusted ${SERVICE_WORKER_URL}`);
   });
 
   it("is the only address the policy will make", () => {
     createWorkerURL(factory);
+
     expect(() => rules?.createScriptURL("https://example.com/worker.js")).toThrow(TypeError);
   });
 
