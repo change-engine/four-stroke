@@ -46,7 +46,7 @@
     "wrangler": "^4.170.0"
   },
   "peerDependencies": {
-    "@sentry/cli": ">=3.6.0",
+    "@sentry/cli": ">=4.0.0",
     "knip": ">=6.26.0",
     "oxfmt": ">=0.59.0",
     "oxlint": ">=1.74.0",
