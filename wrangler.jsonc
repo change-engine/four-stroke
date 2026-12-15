@@ -1,5 +1,0 @@
-{
-  "compatibility_date": "2026-11-27",
-  "compatibility_flags": ["disable_nodejs_fs_module", "webcrypto_modern_algorithms"],
-  "main": "src/fake.ts",
-}

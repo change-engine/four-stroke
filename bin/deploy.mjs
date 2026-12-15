@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 import fs from "fs";
-import path from "path";
 import { cmd } from "../src/cmd.mjs";
 
 const env = process.argv[2];
@@ -18,22 +17,24 @@ process.env.SENTRY_PROJECT ??= project;
 
 fs.writeFileSync("src/release.ts", `export default "${release}";`);
 
-cmd(`wrangler secret bulk /dev/stdin --env ${env}`);
+// The secrets arrive as JSON on stdin, which cf reads as it deploys, so they go up with the Worker's version and never
+// touch the disk. Every command before it runs without stdin, so none can consume them first. stdin has to be the
+// pipe the caller gives deploy: /dev/stdin can't be opened on the socket Node would pipe a buffer through.
+const beforeDeploy = /** @type {const} */ ({ stdin: "ignore" });
 
-cmd(`sentry release create ${release} --finalize`);
+cmd(`sentry release create ${release} --finalize`, [], beforeDeploy);
 
 // Tries the Sentry repository integration first, then falls back to the local git history.
-cmd(`sentry release set-commits ${release}`);
+cmd(`sentry release set-commits ${release}`, [], beforeDeploy);
 
-cmd(`vite build`);
-cmd(`wrangler deploy --env ${env} --outdir dist`);
+// The mode picks the Worker from cloudflare.config.ts: without it vite builds in "production" and gets the local
+// Worker.
+cmd(`vite build --mode ${env}`, [], beforeDeploy);
+cmd(`cf deploy --prebuilt --mode ${env} --secrets-file /dev/stdin`);
 
-// Wrangler deploys the Worker that vite built as it is, but doesn't copy its sourcemaps to dist, so upload from the
-// build. The Cloudflare vite plugin points wrangler at that build's config.
-const redirect = ".wrangler/deploy/config.json";
-const { configPath } = JSON.parse(fs.readFileSync(redirect, "utf8"));
-const build = path.relative(".", path.dirname(path.resolve(path.dirname(redirect), configPath)));
-
-// --no-rewrite: the files are already deployed, so injecting debug IDs now would make the uploaded files differ
-// from the deployed ones. --no-wait: don't fail a deploy that has already gone out on Sentry's processing.
-cmd(`sentry sourcemap upload --release ${release} --no-rewrite --no-wait ${build}`);
+// The Worker cf deploys is the one vite built, as it is, so upload the sourcemaps from that build. --no-rewrite: the files
+// are already deployed, so injecting debug IDs now would make the uploaded files differ from the deployed ones.
+// --no-wait: don't fail a deploy that has already gone out on Sentry's processing.
+cmd(
+  `sentry sourcemap upload --release ${release} --no-rewrite --no-wait .cloudflare/output/v1/workers/default/bundle`,
+);

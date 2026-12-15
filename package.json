@@ -1,6 +1,6 @@
 {
   "name": "four-stroke",
-  "version": "0.12.0",
+  "version": "1.0.0",
   "description": "Simple Cloudflare Worker SSR SPA framework",
   "license": "MIT",
   "repository": {
@@ -42,11 +42,11 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.4",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.173.1"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@sentry/cli": ">=4.0.0",
+    "cf": ">=1.1.0",
     "knip": ">=6.26.0",
     "oxfmt": ">=0.59.0",
     "oxlint": ">=1.74.0",
@@ -55,8 +55,7 @@
     "react-dom": "^19",
     "react-router": "^8",
     "typescript": "^7.0.2",
-    "vitest": "^4 || ^5",
-    "wrangler": ">=3"
+    "vitest": "^4 || ^5"
   },
   "engines": {
     "node": "^24.9.0"
