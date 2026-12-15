@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 import fs from "fs";
-import os from "os";
-import path from "path";
 import { cmd } from "../src/cmd.mjs";
 
 const env = process.argv[2];
@@ -19,23 +17,20 @@ process.env.SENTRY_PROJECT ??= project;
 
 fs.writeFileSync("src/release.ts", `export default "${release}";`);
 
-// The secrets arrive as JSON on stdin and go up with the Worker's version, so a deploy never runs with the last
-// version's secrets. The runners are self-hosted, so the file goes however the deploy ends: cmd exits the process on
-// a failed command, which skips a finally block but not an exit handler.
-const secretsDir = fs.mkdtempSync(path.join(os.tmpdir(), "four-stroke-"));
-process.on("exit", () => fs.rmSync(secretsDir, { recursive: true, force: true }));
-const secrets = path.join(secretsDir, "secrets.json");
-fs.writeFileSync(secrets, fs.readFileSync(0), { mode: 0o600 });
+// The secrets arrive as JSON on stdin, which cf reads as it deploys, so they go up with the Worker's version and never
+// touch the disk. Every command before it runs without stdin, so none can consume them first. stdin has to be the
+// pipe the caller gives deploy: /dev/stdin can't be opened on the socket Node would pipe a buffer through.
+const beforeDeploy = /** @type {const} */ ({ stdin: "ignore" });
 
-cmd(`sentry release create ${release} --finalize`);
+cmd(`sentry release create ${release} --finalize`, [], beforeDeploy);
 
 // Tries the Sentry repository integration first, then falls back to the local git history.
-cmd(`sentry release set-commits ${release}`);
+cmd(`sentry release set-commits ${release}`, [], beforeDeploy);
 
 // The mode picks the Worker from cloudflare.config.ts, as --env picked it from wrangler.jsonc: without it vite builds
 // in "production" and gets the local Worker.
-cmd(`vite build --mode ${env}`);
-cmd(`cf deploy --prebuilt --mode ${env} --secrets-file ${secrets}`);
+cmd(`vite build --mode ${env}`, [], beforeDeploy);
+cmd(`cf deploy --prebuilt --mode ${env} --secrets-file /dev/stdin`);
 
 // The Worker cf deploys is the one vite built, as it is, so upload the sourcemaps from that build. --no-rewrite: the files
 // are already deployed, so injecting debug IDs now would make the uploaded files differ from the deployed ones.
