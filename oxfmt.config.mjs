@@ -11,6 +11,6 @@ export default defineConfig({
       "unknown",
     ],
   },
-  // Generated, and ecu writes cloudflare.config.ts for each app.
-  ignorePatterns: ["cloudflare.config.ts", "worker-configuration.d.ts", "wrangler.jsonc"],
+  // Ecu writes cloudflare.config.ts for each app.
+  ignorePatterns: ["cloudflare.config.ts"],
 });

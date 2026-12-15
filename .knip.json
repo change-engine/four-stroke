@@ -1,4 +1,3 @@
 {
-  "entry": ["src/**/*.ts", "src/**/*.tsx", "*.mjs"],
-  "ignoreDependencies": ["wrangler"]
+  "entry": ["src/**/*.ts", "src/**/*.tsx", "*.mjs", "cloudflare.config.ts"]
 }

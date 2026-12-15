@@ -27,8 +27,8 @@ cmd(`sentry release create ${release} --finalize`, [], beforeDeploy);
 // Tries the Sentry repository integration first, then falls back to the local git history.
 cmd(`sentry release set-commits ${release}`, [], beforeDeploy);
 
-// The mode picks the Worker from cloudflare.config.ts, as --env picked it from wrangler.jsonc: without it vite builds
-// in "production" and gets the local Worker.
+// The mode picks the Worker from cloudflare.config.ts: without it vite builds in "production" and gets the local
+// Worker.
 cmd(`vite build --mode ${env}`, [], beforeDeploy);
 cmd(`cf deploy --prebuilt --mode ${env} --secrets-file /dev/stdin`);
 
