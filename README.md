@@ -10,17 +10,10 @@ npm install four-stroke
 
 ## Cloudflare configuration
 
-The Cloudflare Vite plugin and `cf` read `cloudflare.config.ts`, while `wrangler types` and the Vitest integration read
-`wrangler.jsonc`. To keep `wrangler.jsonc` the one source, `cloudflare.config.ts` builds its configuration from it:
-
-```ts
-import { wranglerConfig } from "four-stroke/cloudflare.config.mjs";
-
-export default wranglerConfig(import.meta.dirname);
-```
-
-The mode (`--mode`) picks the `wrangler.jsonc` environment of that name, as `--env` did; any other mode gives the
-top-level Worker.
+The Worker is configured in `cloudflare.config.ts`, which the Cloudflare Vite plugin, `cf` and the Vitest integration
+read; the mode (`--mode`) picks the deployment. `type-check` and `lint` generate `Env` and the runtime types from it
+with `cf workers types`, into `.cloudflare/types/index.d.ts`, so add that to the tsconfig's `types` and `.cloudflare`
+to `.gitignore`.
 
 ## Deploy
 

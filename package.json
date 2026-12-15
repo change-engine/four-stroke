@@ -35,7 +35,6 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.11.3",
     "@types/react-dom": "^19.3.0",
-    "cf": "^1.1.0",
     "knip": "^6.55.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",

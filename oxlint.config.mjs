@@ -149,7 +149,7 @@ export default defineConfig({
       },
     },
     {
-      files: ["bin/*.mjs", "cloudflare.config.mjs", "src/cmd.mjs", "src/openapi-typescript.mjs"],
+      files: ["bin/*.mjs", "src/cmd.mjs", "src/openapi-typescript.mjs"],
       rules: {
         "import/no-nodejs-modules": "off",
         "prefer-destructuring": "off",
